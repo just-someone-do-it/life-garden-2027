@@ -1,0 +1,34 @@
+name: Publish Life Garden 2027
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: life-garden-pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - name: Verify and unpack tested release
+        run: |
+          echo "e490b0e9be064815db7eeaee7cd8d92da00f454148dc4d2669ed6c0a7b76731a  Life_Garden_2027_GitHub_Release.zip" | sha256sum -c -
+          mkdir -p _site
+          unzip -q Life_Garden_2027_GitHub_Release.zip -d _site
+          test -f _site/index.html
+          test -f _site/buyer/index.html
+          test -f _site/sw.js
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
